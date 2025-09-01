@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tic Tac Toe - Blue Edition</title>
+  <style>
+    :root{
+      --bg:#e6f0ff;        /* light blue background */
+      --muted:#5c7fa6;     /* muted text */
+      --text:#1f2f4a;      /* main text color (dark navy blue) */
+      --accent:#3399ff;    /* O player accent (bright sky blue) */
+      --accent-2:#0066cc;  /* X player accent (deep blue) */
+      --win:#33cc99;       /* win highlight (green) */
+      --shadow:0 10px 30px rgba(0,0,0,.15);
+      --radius:18px;
+    }
+
+    body{
+      margin:0;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      background:
+        radial-gradient(1200px 800px at 10% 10%, #cce0ff 0, transparent 60%),
+        radial-gradient(900px 700px at 90% 20%, #b3d1ff 0, transparent 70%),
+        var(--bg);
+      color:var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:20px;
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.3));
+      border:1px solid rgba(255,255,255,0.4);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:20px;
+      width:320px;
+      text-align:center;
+    }
+
+    h1{
+      font-size:1.5rem;
+      margin-bottom:10px;
+      color:var(--accent-2);
+    }
+
+    .segmented{
+      display:flex;
+      border-radius:var(--radius);
+      overflow:hidden;
+      background:#d9ebff;
+      margin-bottom:12px;
+    }
+    .segmented button{
+      flex:1;
+      border:0;
+      padding:8px;
+      background:none;
+      cursor:pointer;
+      font-weight:600;
+      color:var(--text);
+      transition:all .2s;
+    }
+    .segmented button[aria-pressed="true"]{
+      background:linear-gradient(180deg,#99c2ff,#66a3ff);
+      color:#fff;
+    }
+
+    .btn{
+      margin-top:10px;
+      padding:10px 15px;
+      border-radius:var(--radius);
+      background:#cce0ff;
+      border:1px solid #80b3ff;
+      cursor:pointer;
+      font-weight:600;
+      color:var(--text);
+      transition:background .2s;
+    }
+    .btn:hover{ background:#99c2ff; }
+
+    .status{ margin:15px 0; font-weight:600; }
+
+    .board{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:6px;
+      margin:0 auto;
+    }
+
+    .cell{
+      width:90px;
+      height:90px;
+      border-radius:var(--radius);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:2.2rem;
+      cursor:pointer;
+      background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(204,229,255,0.6));
+      border:1px solid #99c2ff;
+      color:var(--text);
+      transition: transform .2s, background .3s;
+    }
+    .cell:hover{ background:#d9ebff; }
+    .cell.taken{ cursor:default; }
+
+    .cell.x{ color:var(--accent-2); animation:pop .3s ease; }
+    .cell.o{ color:var(--accent); animation:pop .3s ease; }
+    .cell.win{ background:var(--win) !important; color:#fff; animation:glow 1s infinite alternate; }
+
+    @keyframes pop{0%{transform:scale(.5); opacity:0}100%{transform:scale(1); opacity:1}}
+    @keyframes glow{from{box-shadow:0 0 5px var(--win);}to{box-shadow:0 0 20px var(--win);}}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Tic Tac Toe 💙</h1>
+
+    <div class="segmented" id="modeSelect">
+      <button data-mode="pvp" aria-pressed="true">2 Players</button>
+      <button data-mode="cpu">Vs Computer</button>
+    </div>
+
+    <div class="status" id="status">Player X's turn</div>
+    <div class="board" id="board"></div>
+    <button class="btn" id="resetBtn">Restart</button>
+  </div>
+
+  <script>
+    const boardEl=document.getElementById("board");
+    const statusEl=document.getElementById("status");
+    const resetBtn=document.getElementById("resetBtn");
+    const modeBtns=document.querySelectorAll("#modeSelect button");
+
+    let board, currentPlayer, gameOver, mode="pvp";
+
+    function init(){
+      board=["","","","","","","","",""];
+      currentPlayer="X";
+      gameOver=false;
+      render();
+      updateStatus();
+    }
+
+    function render(){
+      boardEl.innerHTML="";
+      board.forEach((val,i)=>{
+        const cell=document.createElement("div");
+        cell.className="cell";
+        if(val) cell.classList.add("taken", val.toLowerCase());
+        cell.textContent=val;
+        cell.onclick=()=>handleClick(i);
+        boardEl.appendChild(cell);
+      });
+    }
+
+    function handleClick(i){
+      if(gameOver||board[i])return;
+      board[i]=currentPlayer;
+      render();
+      if(checkWin(currentPlayer)){
+        statusEl.textContent=`Player ${currentPlayer} wins!`;
+        highlightWin(currentPlayer);
+        gameOver=true;
+        return;
+      }
+      if(board.every(Boolean)){
+        statusEl.textContent="It's a draw!";
+        gameOver=true;
+        return;
+      }
+      currentPlayer=currentPlayer==="X"?"O":"X";
+      updateStatus();
+
+      if(mode==="cpu" && currentPlayer==="O" && !gameOver){
+        setTimeout(cpuMove,400);
+      }
+    }
+
+    function cpuMove(){
+      let empty=board.map((v,i)=>v?null:i).filter(v=>v!==null);
+      let choice=empty[Math.floor(Math.random()*empty.length)];
+      handleClick(choice);
+    }
+
+    function updateStatus(){
+      statusEl.textContent=`Player ${currentPlayer}'s turn`;
+    }
+
+    function checkWin(player){
+      const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+      return wins.some(line=>line.every(i=>board[i]===player));
+    }
+
+    function highlightWin(player){
+      const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+      wins.forEach(line=>{
+        if(line.every(i=>board[i]===player)){
+          line.forEach(i=>boardEl.children[i].classList.add("win"));
+        }
+      });
+    }
+
+    resetBtn.onclick=init;
+    modeBtns.forEach(btn=>{
+      btn.onclick=()=>{
+        modeBtns.forEach(b=>b.setAttribute("aria-pressed","false"));
+        btn.setAttribute("aria-pressed","true");
+        mode=btn.dataset.mode;
+        init();
+      };
+    });
+
+    init();
+  </script>
+</body>
+</html>

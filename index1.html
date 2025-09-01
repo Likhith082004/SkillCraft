@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Responsive Landing Page - MyWeb</title>
+  <style>
+    /* Reset and basics */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body, html {
+      height: 100%;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      overflow-x: hidden;
+    }
+
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      background: transparent;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      z-index: 1000;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+    nav.scrolled {
+      background: #3423a6;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #fff;
+      transition: color 0.3s ease;
+    }
+    nav.scrolled .logo {
+      color: #f9d71c;
+    }
+
+    .menu {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .menu a {
+      text-decoration: none;
+      color: #fff;
+      font-weight: 600;
+      padding: 0.3rem 0.6rem;
+      border-radius: 5px;
+      transition: background 0.3s, color 0.3s, transform 0.3s;
+    }
+
+    nav.scrolled .menu a {
+      color: #f9d71c;
+    }
+
+    .menu a:hover {
+      background: #f9d71c;
+      color: #3423a6;
+      transform: scale(1.1);
+    }
+
+    @media (max-width: 768px) {
+      .menu {
+        flex-direction: column;
+        background: #3423a6;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        display: none;
+        padding: 1rem 2rem;
+      }
+      nav.active .menu {
+        display: flex;
+      }
+      .menu a {
+        padding: 1rem 0;
+        font-size: 1.2rem;
+      }
+      .menu-toggle {
+        display: block;
+        cursor: pointer;
+        font-size: 2rem;
+        color: #fff;
+      }
+    }
+    .menu-toggle {
+      display: none;
+    }
+
+    section {
+      height: 100vh;
+      padding: 80px 2rem 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: #fff;
+      scroll-snap-align: start;
+      transition: background 0.5s ease;
+    }
+
+    #welcome {
+      background: linear-gradient(135deg, #ff7e5f, #feb47b);
+      position: relative;
+    }
+
+    #welcome h1 {
+      font-size: 3.5rem;
+      margin-bottom: 0.5rem;
+      text-shadow: 2px 2px 6px rgba(0,0,0,0.25);
+    }
+
+    #welcome p {
+      font-size: 1.3rem;
+      margin-bottom: 2rem;
+      text-shadow: 1px 1px 4px rgba(0,0,0,0.25);
+    }
+
+    #startBtn {
+      padding: 1rem 2rem;
+      font-size: 1.2rem;
+      background: #fff;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      color: #ff7e5f;
+      font-weight: bold;
+      box-shadow: 0 5px 15px rgba(255, 126, 95, 0.6);
+      transition: background 0.3s ease, transform 0.3s ease;
+    }
+    #startBtn:hover {
+      background: #ffe3d3;
+      transform: scale(1.1);
+    }
+
+    #about {
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+    }
+    #about h2 {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      color: #ffd700;
+      text-shadow: 2px 2px 8px rgba(0,0,0,0.35);
+    }
+    #about p {
+      font-size: 1.3rem;
+      max-width: 700px;
+      margin-bottom: 2rem;
+      line-height: 1.6;
+      color: #eaeaea;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.25);
+    }
+    #skills {
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .skill {
+      background: rgba(255,255,255,0.15);
+      padding: 1rem 2rem;
+      border-radius: 15px;
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      transition: background 0.4s ease, transform 0.3s ease;
+      user-select: none;
+    }
+    .skill:hover {
+      background: #ffd700;
+      color: #2575fc;
+      transform: scale(1.1);
+      box-shadow: 0 6px 15px rgba(255,215,0,0.7);
+    }
+
+    #services {
+      background: linear-gradient(135deg, #11998e, #38ef7d);
+      color: #fff;
+      padding-bottom: 3rem;
+    }
+    #services h2 {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      text-shadow: 2px 2px 8px rgba(0,0,0,0.25);
+    }
+    #services p {
+      max-width: 700px;
+      font-size: 1.4rem;
+      line-height: 1.6;
+      margin-bottom: 2rem;
+      color: #f0f0f0;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+    }
+    #services .service-block {
+      background: rgba(255,255,255,0.15);
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 2rem 2.5rem;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 1.6rem;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+      user-select: none;
+      transition: background 0.3s ease, color 0.3s ease;
+      cursor: default;
+    }
+    #services .service-block:hover {
+      background: #fff;
+      color: #11998e;
+      box-shadow: 0 10px 25px rgba(17,153,142,0.7);
+      transform: scale(1.05);
+    }
+
+    #contact {
+      background: linear-gradient(135deg, #ee7752, #e73c7e);
+      color: #fff;
+    }
+    #contact h2 {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+    }
+    #contact p {
+      max-width: 700px;
+      margin-bottom: 2rem;
+      font-size: 1.2rem;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+    }
+    form {
+      max-width: 500px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      background: rgba(255,255,255,0.15);
+      padding: 1.5rem;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+      color: #222;
+    }
+    input, textarea {
+      padding: 0.8rem 1rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: inherit;
+      resize: vertical;
+      transition: box-shadow 0.3s ease;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      box-shadow: 0 0 8px #f9d71c;
+    }
+    button[type="submit"] {
+      background: #f9d71c;
+      border: none;
+      padding: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 30px;
+      color: #3423a6;
+      font-size: 1.1rem;
+      transition: background 0.3s ease, transform 0.3s ease;
+    }
+    button[type="submit"]:hover {
+      background: #fff159;
+      transform: scale(1.05);
+    }
+    .message {
+      margin-top: 1rem;
+      font-weight: 600;
+      text-align: center;
+      display: none;
+      opacity: 1;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .success-message {
+      color: #00ff88;
+    }
+    .error-message {
+      color: #ff4d4d;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav id="navbar">
+    <div class="logo">MyWeb</div>
+    <div class="menu-toggle" id="menu-toggle">&#9776;</div>
+    <div class="menu">
+      <a href="#welcome">Welcome</a>
+      <a href="#about">About Us</a>
+      <a href="#services">Services</a>
+      <a href="#contact">Contact Us</a>
+    </div>
+  </nav>
+
+  <!-- Welcome Section -->
+  <section id="welcome">
+    <h1>Welcome to MyWeb</h1>
+    <p>Your gateway to awesome web experiences.</p>
+    <button id="startBtn">Get Started</button>
+  </section>
+
+  <!-- About Us Section -->
+  <section id="about">
+    <h2>About Us</h2>
+    <p>We specialize in Web Development — creating beautiful, responsive, and performant websites.</p>
+    <div id="skills">
+      <div class="skill" data-info="HTML5 is the standard markup language for creating web pages.">HTML5</div>
+      <div class="skill" data-info="CSS3 is used to style and layout web pages — for example, to change colors, fonts, and spacing.">CSS3</div>
+      <div class="skill" data-info="JavaScript adds interactivity to web pages, from simple animations to complex web apps.">JavaScript</div>
+      <div class="skill" data-info="React is a popular JavaScript library for building user interfaces, especially single-page apps.">React</div>
+    </div>
+    <div id="skill-info" style="margin-top:1.5rem; max-width:700px; color:#ffd700; font-weight:600; min-height: 50px;"></div>
+  </section>
+
+  <!-- Services Section -->
+  <section id="services">
+    <h2>Our Services</h2>
+    <p>We focus exclusively on delivering top-notch Web Development solutions tailored to your needs.</p>
+    <div class="service-block" title="Custom web development services including front-end, back-end, and full-stack development.">
+      Web Development
+    </div>
+  </section>
+
+  <!-- Contact Us Section -->
+  <section id="contact">
+    <h2>Contact Us</h2>
+    <p>Have questions or want to work together? Drop us a message!</p>
+    <form id="contact-form">
+      <input type="text" id="name" name="name" placeholder="Your Name" required />
+      <input type="email" id="email" name="email" placeholder="Your Email" required />
+      <textarea id="message" name="message" rows="5" placeholder="Your Message" required></textarea>
+      <button type="submit">Send Message</button>
+      <p class="message success-message" id="success-msg">✅ Message sent successfully!</p>
+      <p class="message error-message" id="error-msg">❌ Something went wrong. Please try again.</p>
+    </form>
+  </section>
+
+  <!-- EmailJS -->
+  <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+  <script>
+    emailjs.init("2mUPXDsA8f97Td5a2"); // 🔹 Replace with your EmailJS Public Key
+
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      if(window.scrollY > 50) navbar.classList.add('scrolled');
+      else navbar.classList.remove('scrolled');
+    });
+
+    const menuToggle = document.getElementById('menu-toggle');
+    const nav = document.querySelector('nav');
+    menuToggle.addEventListener('click', () => nav.classList.toggle('active'));
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      document.getElementById('about').scrollIntoView({behavior: 'smooth'});
+    });
+
+    const skills = document.querySelectorAll('.skill');
+    const skillInfo = document.getElementById('skill-info');
+    skills.forEach(skill => {
+      skill.addEventListener('mouseenter', () => skillInfo.textContent = skill.getAttribute('data-info'));
+      skill.addEventListener('mouseleave', () => skillInfo.textContent = '');
+    });
+
+    const contactForm = document.getElementById('contact-form');
+    const successMsg = document.getElementById('success-msg');
+    const errorMsg = document.getElementById('error-msg');
+
+    contactForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      successMsg.style.display = 'none';
+      errorMsg.style.display = 'none';
+
+      try {
+        await emailjs.send("service_sl10ub1", "template_lnbaymh", {
+  from_name: contactForm.name.value,
+  from_email: contactForm.email.value,
+  message: contactForm.message.value
+});
+
+        showMessage(successMsg, true);
+        contactForm.reset();
+      } catch (err) {
+        console.error(err);
+        showMessage(errorMsg, true);
+      }
+    });
+
+    function showMessage(element, persistent = false) {
+      element.style.display = 'block';
+      element.style.opacity = '1';
+      element.style.transform = 'translateY(0)';
+
+      if (!persistent) {
+        setTimeout(() => {
+          element.style.opacity = '0';
+          element.style.transform = 'translateY(-20px)';
+          setTimeout(() => element.style.display = 'none', 500);
+        }, 5000);
+      }
+    }
+  </script>
+
+</body>
+</html>

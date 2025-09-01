@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stopwatch App</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #ff6a00, #ee0979, #6a11cb, #2575fc);
+      background-size: 400% 400%;
+      animation: gradientBG 12s ease infinite;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .stopwatch {
+      text-align: center;
+      backdrop-filter: blur(12px);
+      background: rgba(255,255,255,0.1);
+      padding: 40px;
+      border-radius: 25px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.4), inset 0 0 30px rgba(255,255,255,0.1);
+      width: 340px;
+      transition: 0.3s;
+    }
+
+    .time {
+      font-size: 3.5rem;
+      margin-bottom: 25px;
+      font-weight: bold;
+      text-shadow: 0 0 15px rgba(255,255,255,0.8);
+      letter-spacing: 2px;
+    }
+
+    button {
+      margin: 8px;
+      padding: 12px 24px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 600;
+      color: white;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 15px rgba(255,255,255,0.6);
+    }
+
+    .start { background: linear-gradient(45deg, #28a745, #6fdc8c); }
+    .pause { background: linear-gradient(45deg, #ffc107, #ffda66); color: black; }
+    .reset { background: linear-gradient(45deg, #dc3545, #ff6f7d); }
+    .lap   { background: linear-gradient(45deg, #17a2b8, #4fd3d9); }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+
+    ul li {
+      padding: 10px;
+      margin: 6px 0;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 500;
+      text-align: left;
+      transition: 0.3s;
+    }
+
+    ul li:nth-child(odd) {
+      background: rgba(255,255,255,0.15);
+    }
+    ul li:nth-child(even) {
+      background: rgba(0,0,0,0.2);
+    }
+
+    ul li:hover {
+      transform: scale(1.02);
+      background: rgba(255,255,255,0.25);
+    }
+
+    /* Scrollbar style */
+    ul::-webkit-scrollbar {
+      width: 6px;
+    }
+    ul::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,0.5);
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="stopwatch">
+    <div class="time" id="display">00:00:00.00</div>
+    <button class="start" onclick="start()">Start</button>
+    <button class="pause" onclick="pause()">Pause</button>
+    <button class="reset" onclick="reset()">Reset</button>
+    <button class="lap" onclick="lap()">Lap</button>
+    <ul id="laps"></ul>
+  </div>
+
+  <script>
+    let startTime, updatedTime, difference, tInterval;
+    let running = false;
+    let lapCounter = 1;
+
+    const display = document.getElementById("display");
+    const laps = document.getElementById("laps");
+
+    function start() {
+      if (!running) {
+        startTime = new Date().getTime() - (difference || 0);
+        tInterval = setInterval(getShowTime, 10);
+        running = true;
+      }
+    }
+
+    function pause() {
+      if (running) {
+        clearInterval(tInterval);
+        difference = new Date().getTime() - startTime;
+        running = false;
+      }
+    }
+
+    function reset() {
+      clearInterval(tInterval);
+      display.innerHTML = "00:00:00.00";
+      difference = 0;
+      running = false;
+      laps.innerHTML = "";
+      lapCounter = 1;
+    }
+
+    function lap() {
+      if (running) {
+        const li = document.createElement("li");
+        li.textContent = "Lap " + lapCounter + " - " + display.innerHTML;
+        laps.appendChild(li);
+        lapCounter++;
+      }
+    }
+
+    function getShowTime() {
+      updatedTime = new Date().getTime() - startTime;
+      let hours = Math.floor((updatedTime / (1000 * 60 * 60)) % 24);
+      let minutes = Math.floor((updatedTime / (1000 * 60)) % 60);
+      let seconds = Math.floor((updatedTime / 1000) % 60);
+      let milliseconds = Math.floor((updatedTime % 1000) / 10);
+
+      display.innerHTML =
+        (hours < 10 ? "0" + hours : hours) + ":" +
+        (minutes < 10 ? "0" + minutes : minutes) + ":" +
+        (seconds < 10 ? "0" + seconds : seconds) + "." +
+        (milliseconds < 10 ? "0" + milliseconds : milliseconds);
+    }
+  </script>
+</body>
+</html>
